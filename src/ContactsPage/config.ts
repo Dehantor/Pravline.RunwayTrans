@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { canEditContent, userHasRole } from '@/access/roles'
+import { officeAddresses } from '@/i18n/companyContacts'
 import { revalidateContactsPage } from './hooks/revalidateContactsPage'
 
 export const ContactsPage: GlobalConfig = {
@@ -61,7 +62,7 @@ export const ContactsPage: GlobalConfig = {
         {
           icon: 'address',
           label: 'Наш головной офис',
-          value: 'г. Красноярск, ул. Красной Армии, 10',
+          value: officeAddresses.ru,
         },
         {
           icon: 'phone',
@@ -212,7 +213,6 @@ export const ContactsPage: GlobalConfig = {
           label: 'Подпись под реквизитами',
           type: 'textarea',
           localized: true,
-          defaultValue: 'Лицензия и реквизиты компании доступны по запросу.',
         },
       ],
     },

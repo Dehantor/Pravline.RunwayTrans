@@ -65,9 +65,9 @@ export async function Footer() {
                   {companyEmail.label}
                 </a>
               </address>
-              <Link className={styles.requisites} href={`${contactsHref}#company-details`}>
+              <a className={styles.requisites} href={`${contactsHref}#company-details`}>
                 {t.requisites}
-              </Link>
+              </a>
             </div>
           </div>
 

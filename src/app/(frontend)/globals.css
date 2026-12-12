@@ -11,6 +11,11 @@
 @custom-variant 2xl (@media (width >= theme(--breakpoint-2xl)));
 
 @layer base {
+  html:has(dialog[data-company-details-dialog][open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
   h1,
   h2,
   h3,

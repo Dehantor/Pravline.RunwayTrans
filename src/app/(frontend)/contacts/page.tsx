@@ -2,8 +2,15 @@ import type { Metadata } from 'next'
 import type { LucideIcon } from 'lucide-react'
 
 import { CallbackForm } from '@/components/CallbackForm'
+import { CompanyDetails } from '@/components/CompanyDetails'
 import { ContactMap } from '@/components/ContactMap'
-import { companyEmail, mainPhone, officeAddresses } from '@/i18n/companyContacts'
+import {
+  companyEmail,
+  mainPhone,
+  officeAddresses,
+  resolveOfficeAddress,
+} from '@/i18n/companyContacts'
+import { getCompanyDetails } from '@/i18n/companyDetails'
 import { getRequestLocale } from '@/i18n/getRequestLocale'
 import { getPageText, pageMessages } from '@/i18n/pageMessages'
 import { getCachedGlobal } from '@/utilities/getGlobals'
@@ -25,6 +32,11 @@ const defaultMapLocation = {
   latitude: 56.008209,
   longitude: 92.881071,
 }
+
+const requisitesDownloads = [
+  { format: 'PDF', url: '/media/runway-trans-requisites.pdf' },
+  { format: 'Excel', url: '/media/runway-trans-requisites.xlsx' },
+] as const
 
 function getMapLocation(value: string | null | undefined) {
   const decodedValue = value ? decodeURIComponent(value) : ''
@@ -73,7 +85,9 @@ export default async function ContactsPage() {
   const requisitesImage =
     typeof data.requisitesImage === 'object' && data.requisitesImage ? data.requisitesImage : null
   const requisitesImageUrl = getMediaUrl(requisitesImage?.url)
-  const requisitesText = getPageText(locale, data.requisitesText, ru.requisites, t.requisites)
+  const savedCaption = data.requisitesText?.trim()
+  const requisitesCaption =
+    savedCaption === ru.requisites || savedCaption === t.requisites ? undefined : savedCaption
   const mapLocation = getMapLocation(data.mapEmbedUrl)
 
   return (
@@ -92,6 +106,8 @@ export default async function ContactsPage() {
           <ul className="space-y-5">
             {contactItems.map((item, index) => {
               const Icon = contactIcons[item.icon] ?? MapPin
+              const value =
+                item.icon === 'address' ? resolveOfficeAddress(locale, item.value) : item.value
 
               return (
                 <li className="flex items-start gap-3" key={item.id || `${item.label}-${index}`}>
@@ -102,16 +118,33 @@ export default async function ContactsPage() {
                     <p className="text-sm text-muted-foreground">{item.label}</p>
                     {item.href ? (
                       <Link className="font-medium hover:underline" href={item.href}>
-                        {item.value}
+                        {value}
                       </Link>
                     ) : (
-                      <p className="whitespace-pre-line font-medium">{item.value}</p>
+                      <p className="whitespace-pre-line font-medium">{value}</p>
                     )}
                   </div>
                 </li>
               )
             })}
           </ul>
+
+          <CompanyDetails
+            caption={requisitesCaption}
+            downloads={requisitesDownloads}
+            image={
+              requisitesImageUrl
+                ? {
+                    alt: requisitesImage?.alt ?? '',
+                    url: requisitesImageUrl,
+                    width: requisitesImage?.width ?? undefined,
+                    height: requisitesImage?.height ?? undefined,
+                  }
+                : undefined
+            }
+            locale={locale}
+            sections={getCompanyDetails(locale)}
+          />
 
           <CallbackForm
             consent={getPageText(locale, data.consentLabel, ru.consent, t.consent)}
@@ -147,26 +180,6 @@ export default async function ContactsPage() {
           >
             <ContactMap latitude={mapLocation.latitude} longitude={mapLocation.longitude} />
           </div>
-
-          {requisitesImageUrl || requisitesText ? (
-            <div
-              className="max-w-[280px] rounded-lg border border-border bg-card p-3"
-              id="company-details"
-            >
-              {requisitesImageUrl ? (
-                <img
-                  alt={requisitesImage?.alt || requisitesText}
-                  className="aspect-[3/4] w-full rounded-md object-cover"
-                  src={requisitesImageUrl}
-                />
-              ) : (
-                <div className="aspect-[3/4] rounded-md border border-dashed border-muted-foreground/50 bg-muted" />
-              )}
-              {requisitesText ? (
-                <p className="mt-3 text-sm text-muted-foreground">{requisitesText}</p>
-              ) : null}
-            </div>
-          ) : null}
         </div>
       </section>
     </main>
